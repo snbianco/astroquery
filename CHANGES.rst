@@ -20,6 +20,9 @@ mast
 - Bugfix where Roman Coronograph Instrument (``roman_cgi``) FITS products with a presigned S3 URL raise an authentication
   error in ``MastMissions.get_product``. Products now open correctly with a refreshing file handle. [#3727]
 
+- Added a ``mission`` parameter to methods in ``MastMissions`` to allow overriding the default mission for a query. [#3618]
+
+- The ``MastMissions.get_available_missions`` method retrieves the list of available missions and caches it for future use. [#3618]
 
 Infrastructure, Utility and Other Changes and Additions
 -------------------------------------------------------
