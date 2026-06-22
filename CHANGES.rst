@@ -8,7 +8,11 @@ New Tools and Services
 Service fixes and enhancements
 ------------------------------
 
+mast
+^^^^
 
+- Added a ``mission`` parameter to methods in ``MastMissions`` to allow overriding the default mission for a query. [#3618]
+- The ``MastMissions.get_available_missions`` method retrieves the list of available missions and caches it for future use. [#3618]
 
 
 0.4.12 (2026-11-30)
