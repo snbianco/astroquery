@@ -29,6 +29,10 @@ mast
 
 - Added support for shell-style wildcards in string filters for ``MastMissions.filter_products``. [#3740]
 
+- Added a ``mission`` parameter to methods in ``MastMissions`` to allow overriding the default mission for a query. [#3618]
+
+- The ``MastMissions.get_available_missions`` method retrieves the list of available missions and caches it for future use. [#3618]
+
 jplhorizons
 ^^^^^^^^^^^
 
