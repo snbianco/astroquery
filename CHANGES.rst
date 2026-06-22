@@ -22,6 +22,10 @@ mast
 
 - Accept ECSV files as input for ``MastMissions.get_product`` and return them as an ``astropy.Table``. [#3735]
 
+- Added a ``mission`` parameter to methods in ``MastMissions`` to allow overriding the default mission for a query. [#3618]
+
+- The ``MastMissions.get_available_missions`` method retrieves the list of available missions and caches it for future use. [#3618]
+
 jplhorizons
 ^^^^^^^^^^^
 
