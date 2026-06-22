@@ -47,8 +47,6 @@ mast
 - Added support to the ``MastMissions.get_product`` method for streaming parquet files directly to memory as an
   `~astropy.table.Table` object. [#3702]
 - Improve handling of HTTP error codes coming from MAST service requests. [#3707]
-- Bugfix where Roman Coronograph Instrument (``roman_cgi``) FITS products with a presigned S3 URL raise an authentication
-  error in ``MastMissions.get_product``. Products now open correctly with a refreshing file handle. [#3727]
 
 
 0.4.12 (2026-11-30)
