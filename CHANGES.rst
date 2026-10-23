@@ -421,29 +421,36 @@ mast
 - Results returned from ``MastMissions`` metadata query functions now include
   search parameters in the metadata of the ``astropy.table.Table`` object
   and column descriptions in the column metadata. [#3588]
+- Added ``pass_id`` as an alias for the ``pass`` column in query functions for the Roman mission to avoid conflicts with
+  the reserved Python keyword. [#3588]
+- Update the cutout format request parameter in ``Zcut.download_cutouts`` to reflect a recent service change. [#3608]
+- Added the ``MastMissions.read_product`` method to read data products directly into memory as an `~astropy.io.fits.HDUList`
+  or an `~asdf.AsdfFile` object. [#3593]
+- Add a ``count_only`` parameter to ``MastMissions`` query methods to return only the number of matching results,
+  rather than the full result table. [#3645]
+- Added warning message for ``Tesscut`` requests when input cutout size reaches a limit of 30 pixels in either dimension,
+  and enables users to modify the request timeout upper limit from the default 600 seconds. [#3675]
+- Added the ``MastMissions.get_product`` method to read data products directly into memory as an `~astropy.io.fits.HDUList`
+  or an `~asdf.AsdfFile` object. [#3593]
+- Added ``get_cloud_uri_map`` method to ``MastMissions`` for mapping data products to their corresponding cloud URIs. [#3690]
+- Added support for the Hubble Spectroscopic Legacy Archive (HSLA) mission in ``MastMissions``. [#3689]
+- Added support for the Transiting Exoplanet Survey Satellite (TESS) mission in ``MastMissions``. [#3689]
 
-- Added ``pass_id`` as an alias for the ``pass`` column in query functions for
-  the Roman mission to avoid conflicts with the reserved Python keyword. [#3588]
 
-- Update the cutout format request parameter in ``Zcut.download_cutouts`` to
-  reflect a recent service change. [#3608]
+jplspec
+^^^^^^^
 
-- Add a ``count_only`` parameter to ``MastMissions`` query methods to return
-  only the number of matching results, rather than the full result table. [#3645]
+- Refactored to use linelists.core.  Added new ``get_molecule`` method [#3456]
+- Moved to linelists/.  astroquery.jplspec is now deprecated in favor of astroquery.linelists.jplspec [#3455]
 
-- Added warning message for ``Tesscut`` requests when input cutout size reaches
-  a limit of 30 pixels in either dimension, and enables users to modify the
-  request timeout upper limit from the default 600 seconds. [#3675]
 
-- Added the ``MastMissions.get_product`` method to read data products directly
-  into memory as an `~astropy.io.fits.HDUList` or an `~asdf.AsdfFile` object.
-  [#3593]
+linelists.jplspec
+^^^^^^^^^^^^^^^^^
 
-- Added ``get_cloud_uri_map`` method to ``MastMissions`` for mapping data
-  products to their corresponding cloud URIs. [#3690]
-
-- Gaia cone search now defaults to DR3. Previously, DR3 was not supported and
-  the default was DR2. [#3622]
+- New location for jplspec.  astroquery.jplspec is now deprecated in favor of astroquery.linelists.jplspec [#3455]
+- Added ``use_getmolecule`` option to ``query_lines`` to bypass the JPL query
+  service and retrieve full molecule catalogs via ``get_molecule``, and added a
+  configurable ``ftp_cat_server`` with a Wayback Machine fallback. [#3547]
 
 mpc
 ^^^
