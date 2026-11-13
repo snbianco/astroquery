@@ -34,6 +34,7 @@ mast
 - The ``MastMissions.get_available_missions`` method retrieves the list of available missions and caches it for future use. [#3618]
 - Added support to the ``MastMissions.get_product`` method for streaming parquet files directly to memory as an
   `~astropy.table.Table` object. [#3702]
+- Improve handling of HTTP error codes coming from MAST service requests. [#3707]
 
 
 0.4.12 (2026-11-30)
