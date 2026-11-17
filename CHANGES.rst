@@ -44,6 +44,8 @@ mast
 - Added a ``mission`` parameter to methods in ``MastMissions`` to allow overriding the default mission for a query. [#3618]
 
 - The ``MastMissions.get_available_missions`` method retrieves the list of available missions and caches it for future use. [#3618]
+- Added support to the ``MastMissions.get_product`` method for streaming parquet files directly to memory as an
+  `~astropy.table.Table` object. [#3702]
 
 Infrastructure, Utility and Other Changes and Additions
 -------------------------------------------------------
@@ -444,9 +446,9 @@ mast
   and enables users to modify the request timeout upper limit from the default 600 seconds. [#3675]
 - Added the ``MastMissions.get_product`` method to read data products directly into memory as an `~astropy.io.fits.HDUList`
   or an `~asdf.AsdfFile` object. [#3593]
-- Added ``get_cloud_uri_map`` method to ``MastMissions`` for mapping data products to their corresponding cloud URIs. [#3690]
 - Added support for the Hubble Spectroscopic Legacy Archive (HSLA) mission in ``MastMissions``. [#3689]
 - Added support for the Transiting Exoplanet Survey Satellite (TESS) mission in ``MastMissions``. [#3689]
+- Added ``get_cloud_uri_map`` method to ``MastMissions`` for mapping data products to their corresponding cloud URIs. [#3690]
 
 
 jplspec

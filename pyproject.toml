@@ -44,7 +44,7 @@ test = [
    "pytest-rerunfailures",
    "fsspec[http]",
    "moto[s3]",
-   "s3fs",
+   "s3fs"
 ]
 docs = [
    "sphinx",
@@ -61,6 +61,9 @@ all = [
    "boto3",
    "botocore",
    "regions>=0.5",
+   "fsspec[http]",
+   "pandas",
+   "pyarrow",
    "Pillow",
 ]
 
