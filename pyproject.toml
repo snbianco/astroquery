@@ -52,7 +52,7 @@ docs = [
    "sphinx-automodapi",
    "matplotlib",
    "sphinx-astropy[confv3]>=1.11",
-   "scipy"
+   "scipy",
    "regions>=0.5"
 ]
 all = [
