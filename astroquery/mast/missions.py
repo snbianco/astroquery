@@ -333,6 +333,8 @@ class MastMissionsClass(MastQueryWithLogin):
 
             mission = re.search(r'(.+?)_api_openapi\.json$', match).group(1)
             if mission:
+                if mission == 'roman':
+                    missions.append('roman_wfi')
                 missions.append(mission)
 
         return missions
@@ -1060,7 +1062,10 @@ class MastMissionsClass(MastQueryWithLogin):
                                      'Please install it with `pip install {package}` or install astroquery '
                                      'withoptional dependencies using `pip install astroquery[all]`.')
             if uri.endswith((".fits", ".fits.gz")):
-                # Read in a
+                mission = mission.lower() if mission else self.mission
+                if self._authenticated and mission in ["roman", "roman_wfi", "roman_cgi", "roman_spectra"]:
+                    headers = {"Authorization": f"token {self._auth_obj.session.cookies['mast_token']}"}
+                    return fits.open(_open_refreshing_generic(download_url, headers), **kwargs)
                 return fits.open(download_url, **kwargs)
             elif uri.endswith(".asdf"):
                 if not HAS_FSSPEC:
