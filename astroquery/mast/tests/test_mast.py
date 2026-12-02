@@ -412,7 +412,8 @@ def test_missions_get_available_missions():
     # Access attribute
     missions = MastMissions.available_missions
     assert isinstance(missions, list)
-    assert len(missions) == 9
+    assert len(missions) == 10
+    assert "roman_wfi" in missions
 
     result = MastMissions.get_available_missions()
     assert missions == result
@@ -1201,6 +1202,22 @@ def test_missions_get_product_fits(mocker, mock_fits_open):
     # Row input
     row = Table({"uri": ["file.fits"]})[0]
     obj = MastMissions.get_product(row, mission='jwst')
+    assert isinstance(obj, fits.HDUList)
+
+
+def test_missions_get_product_fits_roman_cgi(mocker, mock_fits_open):
+    """Test reading a FITS file product for the Roman mission."""
+    mocker.patch.object(MastMissions, "_get_download_url", return_value="https://test.url/file.fits")
+    mock_fs = MagicMock()
+    mocker.patch("astroquery.mast.missions._open_refreshing_generic", return_value=mock_fs)
+    uri = "file.fits"
+    obj = MastMissions.get_product(uri, mission='roman_cgi')
+    assert isinstance(obj, fits.HDUList)
+    assert len(obj) == 1  # Should have at least the primary HDU
+
+    # Call with additional kwargs to ensure they are passed to fits.open
+    obj = MastMissions.get_product(uri, mission='roman_cgi', memmap=False)
+    mock_fits_open.assert_called_with(mock_fs, memmap=False)
     assert isinstance(obj, fits.HDUList)
 
 
