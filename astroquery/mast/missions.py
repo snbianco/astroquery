@@ -333,6 +333,8 @@ class MastMissionsClass(MastQueryWithLogin):
 
             mission = re.search(r'(.+?)_api_openapi\.json$', match).group(1)
             if mission:
+                if mission == 'roman':
+                    missions.append('roman_wfi')
                 missions.append(mission)
 
         return missions
