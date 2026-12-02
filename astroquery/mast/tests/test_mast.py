@@ -412,7 +412,8 @@ def test_missions_get_available_missions():
     # Access attribute
     missions = MastMissions.available_missions
     assert isinstance(missions, list)
-    assert len(missions) == 9
+    assert len(missions) == 10
+    assert "roman_wfi" in missions
 
     result = MastMissions.get_available_missions()
     assert missions == result
