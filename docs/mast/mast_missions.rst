@@ -65,7 +65,7 @@ missions after the first retrieval.
 
    >>> from astroquery.mast import MastMissions
    >>> MastMissions.get_available_missions()  # doctest: +IGNORE_OUTPUT
-   ['hst', 'jwst', 'roman', 'classy', 'ullyses', 'iue']
+   ['hst', 'hsla', 'jwst', 'classy', 'ullyses', 'roman_wfi', 'roman_spectra', 'all_missions', 'iue', 'roman_cgi', 'tess']
 
 The default value for the ``mission`` attribute is "hst", referring to the Hubble Space Telescope.
 
@@ -161,11 +161,11 @@ Positional constraints are optional.
 Supported positional parameters include:
 
 - ``coordinates`` : Sky coordinates around which to perform a cone search.
-- ``object_name`` : Name(s) of the object(s) around which to perform a cone search.
+- ``object_names`` : Name(s) of the object(s) around which to perform a cone search.
 - ``resolver`` : Resolver service to use for object name resolution.
 - ``radius`` : Radius of the cone searches around the specified coordinate(s) or object name(s). Can be
   defined as an `~astropy.units.Quantity`, a string with units (e.g., ``"10 arcsec"``), or a numeric value
-  interpreted as degrees. The maximum supported query radius is 30 arcminutes.
+  interpreted as arcminutes. The maximum supported query radius is 30 arcminutes.
 
 Multiple coordinates or objects may be queried in a single request. The ``coordinates`` and ``object_names``
 parameters accept a single value, an iterable of values, or a comma-separated string. When multiple values
@@ -406,66 +406,33 @@ The filter below returns FITS products that are "science" type **and** less than
    JBTAA0020_jbtaa0020_asn.fits PUBLIC JBTAA0020 ...            AUX 11520 science
 
 
-Downloading Data
-=================
+Reading Data Products
+======================
 
-Downloading Data Products
--------------------------
+The `~astroquery.mast.MastMissionsClass.get_product` function allows you to read FITS, ASDF, or Parquet data products
+directly into memory as `~astropy.io.fits.HDUList`, `~asdf.AsdfFile`, or `~pyarrow.parquet.ParquetFile objects`, objects,
+respectively. The function accepts a product URI, `~astropy.Table.Row`, or a direct filename (for certain missions) as input.
+FITS files are opened with `~astropy.io.fits.open` and are downloaded and cached locally.
 
-The `~astroquery.mast.MastMissionsClass.download_products` function accepts a table of products like the one above
-and will download the products to your local machine. Products may also be provided as dataset IDs with product filters,
-or as JSON product metadata sent by the MAST subscription service (either as a local JSON file or as in-memory data).
+ASDF products from the Roman Space Telescope mission are opened directly with `~fsspec.open` and `~asdf.open`.
+The products are read as `~asdf.AsdfFile` objects from presigned S3 URLs, without being downloaded locally.
+This requires the ``asdf`` and ``fsspec`` packages to be installed. Other optional packages for reading products
+may be required depending on the product type and file format. These packages are ``gwcs``, ``lz4``, and
+``roman_datamodels``.
 
-By default, products will be downloaded into the current working directory, in a subdirectory called ``mastDownload``.
-The full local filepaths will have the form ``mastDownload/<mission>/<Dataset ID>/file``. You can change the download
-directory using the ``download_dir`` parameter. If ``flat=True`` is specified, all files will be downloaded directly into the
-``download_dir`` without any subdirectories.
-
-To override the default mission, provide the ``mission`` parameter with the appropriate mission name.
-If the mission is not specified, the default mission stored in the ``mission`` attribute will be used.
-
-.. doctest-remote-data::
-   >>> manifest = MastMissions.download_products(filtered)  # doctest: +IGNORE_OUTPUT
-   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0010%2Fjbtaa0010_asn.fits to mastDownload/hst/JBTAA0010/jbtaa0010_asn.fits ... [Done]
-   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0010%2Fjbtaa0010_jif.fits to mastDownload/hst/JBTAA0010/jbtaa0010_jif.fits ... [Done]
-   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0020%2Fjbtaa0020_asn.fits to mastDownload/hst/JBTAA0020/jbtaa0020_asn.fits ... [Done]
-   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0020%2Fjbtaa0020_jif.fits to mastDownload/hst/JBTAA0020/jbtaa0020_jif.fits ... [Done]
-   >>> print(manifest)  # doctest: +IGNORE_OUTPUT
-                     Local Path                   Status  Message URL
-   --------------------------------------------- -------- ------- ----
-   mastDownload/hst/JBTAA0010/jbtaa0010_asn.fits COMPLETE    None None
-   mastDownload/hst/JBTAA0010/jbtaa0010_jif.fits COMPLETE    None None
-   mastDownload/hst/JBTAA0020/jbtaa0020_asn.fits COMPLETE    None None
-   mastDownload/hst/JBTAA0020/jbtaa0020_jif.fits COMPLETE    None None
-
-The function also accepts dataset IDs and product filters as input for a more streamlined workflow.
+Remember that this method returns an open file object, so it is the user's responsibility to close the file when
+finished. This can be done with a context manager or by calling the ``close()`` method on the returned object.
 
 .. doctest-remote-data::
-   >>> manifest = MastMissions.download_products(
-   ...     ['JBTAA0010', 'JBTAA0020'],
-   ...     extension="fits",
-   ...     type="science",
-   ...     file_suffix=["ASN", "JIF"])  # doctest: +IGNORE_OUTPUT
-   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0010%2Fjbtaa0010_asn.fits to mastDownload/hst/JBTAA0010/jbtaa0010_asn.fits ... [Done]
-   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0010%2Fjbtaa0010_jif.fits to mastDownload/hst/JBTAA0010/jbtaa0010_jif.fits ... [Done]
-   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0020%2Fjbtaa0020_asn.fits to mastDownload/hst/JBTAA0020/jbtaa0020_asn.fits ... [Done]
-   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0020%2Fjbtaa0020_jif.fits to mastDownload/hst/JBTAA0020/jbtaa0020_jif.fits ... [Done]
-
-Downloading a Single File
--------------------------
-
-To download a single data product file, use the `~astroquery.mast.MastMissionsClass.download_file` function with
-a MAST URI as input. Some missions (e.g., HST, JWST) accept direct filenames as input, but others require a fully-qualified ``mast:`` URI.
-
-The default is to download the file to the current working directory, but you can specify the download directory or filepath with
-the ``local_path`` keyword argument.
-
-.. doctest-remote-data::
-   >>> result = MastMissions.download_file("JBTAA0010/jbtaa0010_asn.fits")
-   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0010%2Fjbtaa0010_asn.fits to jbtaa0010_asn.fits ... [Done]
-   >>> print(result)
-   ('COMPLETE', None, None)
-
+   >>> obj = missions.get_product("jbtaa0010_asn.fits")  # doctest: +IGNORE_OUTPUT
+   >>> print(type(obj))
+   <class 'astropy.io.fits.hdu.hdulist.HDUList'>
+   >>> obj.info()  # doctest: +IGNORE_OUTPUT
+   Filename: /Users/user/.astropy/cache/download/url/6555b8e890752df0de737940d3afb19d/contents
+   No.    Name      Ver    Type      Cards   Dimensions   Format
+     0  PRIMARY       1 PrimaryHDU      44   ()
+     1  ASN           1 BinTableHDU     25   3R x 3C   [14A, 14A, L]
+   >>> obj.close()
 
 
 Cloud Data Access
@@ -538,31 +505,62 @@ Once the URIs are obtained, they can be used directly in cloud-based workflows o
 such as `Astropy <https://docs.astropy.org/en/stable/io/fits/usage/cloud.html>`__.
 
 
-Reading Data Products
-======================
+Downloading Data
+=================
 
-The `~astroquery.mast.MastMissionsClass.get_product` function allows you to read FITS or ASDF data products
-directly into memory as `~astropy.io.fits.HDUList` or `~asdf.AsdfFile` objects, respectively. The function
-accepts a product URI or a direct filename (for certain missions) as input.
+Downloading Data Products
+-------------------------
 
-FITS files are opened with `~astropy.io.fits.open` and are downloaded and cached locally.
+The `~astroquery.mast.MastMissionsClass.download_products` function accepts a table of products like the one above
+and will download the products to your local machine. Products may also be provided as dataset IDs with product filters,
+or as JSON product metadata sent by the MAST subscription service (either as a local JSON file or as in-memory data).
 
-ASDF products from the Roman Space Telescope mission are opened directly with `~fsspec.open` and `~asdf.open`.
-The products are read as `~asdf.AsdfFile` objects from presigned S3 URLs, without being downloaded locally.
-This requires the ``asdf`` and ``fsspec`` packages to be installed. Other optional packages for reading products
-may be required depending on the product type and file format. These packages are ``gwcs``, ``lz4``, and
-``roman_datamodels``. To install astroquery with all optional dependencies, use ``pip install astroquery[all]``.
+By default, products will be downloaded into the current working directory, in a subdirectory called ``mastDownload``.
+The full local filepaths will have the form ``mastDownload/<mission>/<Dataset ID>/file``. You can change the download
+directory using the ``download_dir`` parameter. If ``flat=True`` is specified, all files will be downloaded directly into the
+``download_dir`` without any subdirectories.
 
-Remember that this method returns an open file object, so it is the user's responsibility to close the file when
-finished. This can be done with a context manager or by calling the ``close()`` method on the returned object.
+To override the default mission, provide the ``mission`` parameter with the appropriate mission name.
+If the mission is not specified, the default mission stored in the ``mission`` attribute will be used.
 
 .. doctest-remote-data::
-   >>> obj = missions.get_product("jbtaa0010_asn.fits")  # doctest: +IGNORE_OUTPUT
-   >>> print(type(obj))
-   <class 'astropy.io.fits.hdu.hdulist.HDUList'>
-   >>> obj.info()  # doctest: +IGNORE_OUTPUT
-   Filename: /Users/user/.astropy/cache/download/url/6555b8e890752df0de737940d3afb19d/contents
-   No.    Name      Ver    Type      Cards   Dimensions   Format
-     0  PRIMARY       1 PrimaryHDU      44   ()
-     1  ASN           1 BinTableHDU     25   3R x 3C   [14A, 14A, L]
-   >>> obj.close()
+   >>> manifest = MastMissions.download_products(filtered)  # doctest: +IGNORE_OUTPUT
+   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0010%2Fjbtaa0010_asn.fits to mastDownload/hst/JBTAA0010/jbtaa0010_asn.fits ... [Done]
+   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0010%2Fjbtaa0010_jif.fits to mastDownload/hst/JBTAA0010/jbtaa0010_jif.fits ... [Done]
+   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0020%2Fjbtaa0020_asn.fits to mastDownload/hst/JBTAA0020/jbtaa0020_asn.fits ... [Done]
+   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0020%2Fjbtaa0020_jif.fits to mastDownload/hst/JBTAA0020/jbtaa0020_jif.fits ... [Done]
+   >>> print(manifest)  # doctest: +IGNORE_OUTPUT
+                     Local Path                   Status  Message URL
+   --------------------------------------------- -------- ------- ----
+   mastDownload/hst/JBTAA0010/jbtaa0010_asn.fits COMPLETE    None None
+   mastDownload/hst/JBTAA0010/jbtaa0010_jif.fits COMPLETE    None None
+   mastDownload/hst/JBTAA0020/jbtaa0020_asn.fits COMPLETE    None None
+   mastDownload/hst/JBTAA0020/jbtaa0020_jif.fits COMPLETE    None None
+
+The function also accepts dataset IDs and product filters as input for a more streamlined workflow.
+
+.. doctest-remote-data::
+   >>> manifest = MastMissions.download_products(
+   ...     ['JBTAA0010', 'JBTAA0020'],
+   ...     extension="fits",
+   ...     type="science",
+   ...     file_suffix=["ASN", "JIF"])  # doctest: +IGNORE_OUTPUT
+   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0010%2Fjbtaa0010_asn.fits to mastDownload/hst/JBTAA0010/jbtaa0010_asn.fits ... [Done]
+   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0010%2Fjbtaa0010_jif.fits to mastDownload/hst/JBTAA0010/jbtaa0010_jif.fits ... [Done]
+   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0020%2Fjbtaa0020_asn.fits to mastDownload/hst/JBTAA0020/jbtaa0020_asn.fits ... [Done]
+   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0020%2Fjbtaa0020_jif.fits to mastDownload/hst/JBTAA0020/jbtaa0020_jif.fits ... [Done]
+
+Downloading a Single File
+-------------------------
+
+To download a single data product file, use the `~astroquery.mast.MastMissionsClass.download_file` function with
+a MAST URI as input. Some missions (e.g., HST, JWST) accept direct filenames as input, but others require a fully-qualified ``mast:`` URI.
+
+The default is to download the file to the current working directory, but you can specify the download directory or filepath with
+the ``local_path`` keyword argument.
+
+.. doctest-remote-data::
+   >>> result = MastMissions.download_file("JBTAA0010/jbtaa0010_asn.fits")
+   Downloading URL https://mast.stsci.edu/search/hst/api/v0.1/retrieve_product?product_name=JBTAA0010%2Fjbtaa0010_asn.fits to jbtaa0010_asn.fits ... [Done]
+   >>> print(result)
+   ('COMPLETE', None, None)

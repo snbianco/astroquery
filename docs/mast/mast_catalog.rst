@@ -273,13 +273,8 @@ We will also select a subset of columns to return with the ``select_cols`` param
    ...     target_name_ullyses="NGC*", # Query for targets names starting with 'NGC'
    ...     sp_class=["O", "B"],        # Query for targets with spectral class "O" or "B"
    ...     known_binary=False,         # Query for targets that are not known binaries
-   ...     target_classification=[     # Exclude targets classified as 'Galaxy' or 'Late O Dwarf'
-   ...         "!Galaxy",
-   ...         "!Late O Dwarf",
-   ...     ],
-   ...     gaia_parallax=[             # Query for targets with Gaia parallax less than -0.01 or greater than or equal to 0
-   ...         "<-0.1", ">=0",
-   ...     ],
+   ...     target_classification=["!Galaxy","!Late O Dwarf"], # Exclude targets classified as 'Galaxy' or 'Late O Dwarf'
+   ...     gaia_parallax=["<-0.1", ">=0"], # Query for targets with Gaia parallax less than -0.01 or greater than or equal to 0
    ...     star_teff="30000..50000",   # Query for targets with effective temperature between 30,000 and 50,000 K
    ...     select_cols=["target_name_ullyses", "target_classification", "known_binary", "sp_class", "gaia_parallax", "star_teff"]
    ... )
@@ -450,9 +445,7 @@ coordinate (18.855, -6.945) with a radius of 0.01 degrees.
    ...     collection="skymapperdr4",
    ...     catalog="dr4.master",
    ...     region=circle_sky_region,   # or use region=circle_stc_string
-   ...     select_cols=[
-   ...         "object_id", "raj2000", "dej2000",
-   ...     ]
+   ...     select_cols=["object_id", "raj2000", "dej2000"],
    ... )
    >>> result.pprint(max_width=-1)
    object_id   raj2000   dej2000
