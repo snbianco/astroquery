@@ -4,7 +4,7 @@ Image Cutouts
 *************
 
 The image cutout interfaces in `astroquery.mast` provide a convenient way to retrieve
-small, spatially localized subsets of large imaging datasets hosted by 
+small, spatially localized subsets of large imaging datasets hosted by the
 `Mikulski Archive for Space Telescopes (MAST) <https://archive.stsci.edu/>`_.. Instead of
 downloading full-frame images, users can request cutouts centered on a sky position or target
 of interest, reducing data volume and simplifying exploratory analysis.
