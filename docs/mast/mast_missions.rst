@@ -65,7 +65,7 @@ missions after the first retrieval.
 
    >>> from astroquery.mast import MastMissions
    >>> MastMissions.get_available_missions()  # doctest: +IGNORE_OUTPUT
-   ['hst', 'jwst', 'roman', 'classy', 'ullyses', 'iue']
+   ['hst', 'hsla', 'jwst', 'classy', 'ullyses', 'roman_wfi', 'roman_spectra', 'all_missions', 'iue', 'roman_cgi', 'tess']
 
 The default value for the ``mission`` attribute is "hst", referring to the Hubble Space Telescope.
 
@@ -161,11 +161,11 @@ Positional constraints are optional.
 Supported positional parameters include:
 
 - ``coordinates`` : Sky coordinates around which to perform a cone search.
-- ``object_name`` : Name(s) of the object(s) around which to perform a cone search.
+- ``object_names`` : Name(s) of the object(s) around which to perform a cone search.
 - ``resolver`` : Resolver service to use for object name resolution.
 - ``radius`` : Radius of the cone searches around the specified coordinate(s) or object name(s). Can be
   defined as an `~astropy.units.Quantity`, a string with units (e.g., ``"10 arcsec"``), or a numeric value
-  interpreted as degrees. The maximum supported query radius is 30 arcminutes.
+  interpreted as arcminutes. The maximum supported query radius is 30 arcminutes.
 
 Multiple coordinates or objects may be queried in a single request. The ``coordinates`` and ``object_names``
 parameters accept a single value, an iterable of values, or a comma-separated string. When multiple values

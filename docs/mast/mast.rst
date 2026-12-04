@@ -50,13 +50,13 @@ Accessing Proprietary Data
 To access exclusive data that is not publicly available, users may log into their
 `MyST Account <https://archive.stsci.edu/registration/index.html>`_.
 Each of the MAST query classes has a `~astroquery.mast.MastClass.login` function that allows users to authenticate
-with a token. If a token is not supplied, the user will be prompted to enter one. Alternatively,
+themselves with a token. If a token is not supplied, the user will be prompted to enter one. Alternatively,
 a query class may be initialized with the ``mast_token`` parameter set to a valid token string.
 
 To view the authentication tokens associated with your account, visit the
 `MAST authentication information page <https://auth.mast.stsci.edu/info>`__.
 
-Below, we show how to login to the Observations class and then retrieve information about the session:
+Below, we show how to login to the ``Observations`` class and then retrieve information about the session:
 
 .. doctest-skip::
 
@@ -99,15 +99,15 @@ Valid options for the ``resolver`` parameter are "SIMBAD" and "NED".
 
 The return value depends on whether ``resolve_all`` is set and whether the input is a single object name or multiple names:
 
-* If ``resolve_all`` is **False** and a single object is passed in, it returns a `~astropy.coordinates.SkyCoord` object with
+* If ``resolve_all`` is **False** and a single object is provided, returns a single `~astropy.coordinates.SkyCoord` object
+  containing the resolved coordinates.
+* If ``resolve_all`` is **True** and a single object is provided, returns a dictionary mapping resolver names to
+  `~astropy.coordinates.SkyCoord` objects containing the resolved coordinates.
+* If ``resolve_all`` is **False** and multiple objects are provided, returns a mapping object names to
+  `~astropy.coordinates.SkyCoord` objects containing the resolved coordinates.
+* If ``resolve_all`` is **True** and multiple objects are provided, returns a nested dictionary mapping object
+  names to dictionaries of resolver names and their corresponding `~astropy.coordinates.SkyCoord` objects containing
   the resolved coordinates.
-* If ``resolve_all`` is **True** and a single object is passed in, it returns a dictionary whose keys are the resolver
-  names and the values are `~astropy.coordinates.SkyCoord` objects with the resolved coordinates.
-* If ``resolve_all`` is **False** and multiple objects are passed in, it returns a dictionary whose keys are the object
-  names and the values are `~astropy.coordinates.SkyCoord` objects with the resolved coordinates.
-* If ``resolve_all`` is **True** and multiple objects are passed in, it returns a dictionary whose keys are the object
-  names and the values are nested dictionaries. In each nested dictionary, the keys are the resolver names and the
-  values are `~astropy.coordinates.SkyCoord` objects with the resolved coordinates.
 
 When multiple object names are provided, they are automatically split into batches of up to 30 names per request
 to the SANTA service. This avoids timeouts and ensures reliable responses. Large input lists are therefore resolved
@@ -121,7 +121,7 @@ across multiple requests, and the results are then combined into the final retur
    ...
    >>> # Resolve a single object
    >>> coords = mast.resolve_object("M101", resolver="NED")
-   >>> pprint(coords)  # doctest: +IGNORE_OUTPUT
+   >>> print(coords)  # doctest: +IGNORE_OUTPUT
    <SkyCoord (ICRS): (ra, dec) in deg
        (210.80227, 54.34895)>
    ...
