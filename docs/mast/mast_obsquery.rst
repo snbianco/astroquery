@@ -117,7 +117,7 @@ provided as a string (e.g., "322.49324 12.16683") or as a
 
 
 Object Queries
---------------
+^^^^^^^^^^^^^^
 
 To search with a resolvable object name, use the `~astroquery.mast.ObservationsClass.query_object` method,
 which resolves the name to sky coordinates and performs a positional search centered on the resolved location.
@@ -138,7 +138,7 @@ which resolves the name to sky coordinates and performs a positional search cent
 Criteria-Based Queries
 ----------------------
 
-Observations may also be queried using metadata criteria such as mission name, instrument,
+Observations may also be queried using metadata criteria such as mission name,
 instrument, filters, proposal information, or observation time. These queries are 
 performed using the `~astroquery.mast.ObservationsClass.query_criteria` method.
 
@@ -386,104 +386,6 @@ The filter below returns FITS products that have a calibration level of 2 or low
 
 The filtered product table can then be passed to the download and cloud access methods, described below.
 
-Downloading Data
-================
-
-Once you have identified the data products of interest, the `~astroquery.mast.ObservationsClass` interface
-provides methods for downloading those files directly to your local machine. This workflow is suitable for
-offline analysis or when working with small to moderate amounts of data.
-
-Downloading Data Products
--------------------------
-
-The primary method for downloading multiple files is `~astroquery.mast.ObservationsClass.download_products`.
-This method accepts a table of data products, such as those returned by
-`~astroquery.mast.ObservationsClass.get_product_list` or `~astroquery.mast.ObservationsClass.get_unique_product_list`,
-and downloads the corresponding files.
-
-By default, files are downloaded into a directory called ``mastDownload`` within the current working directory.
-Within this download directory, files are organized by mission and observation ID. The download location can be
-customized using the ``download_dir`` keyword argument.
-
-For convience, `~astroquery.mast.ObservationsClass.download_products` supports the same filtering options as
-`~astroquery.mast.ObservationsClass.filter_products`, which allows users to select only a subset of files to download.
-
-.. doctest-skip::
-
-   >>> from astroquery.mast import Observations
-   ...
-   >>> single_obs = Observations.query_criteria(
-   ...     obs_collection="IUE",
-   ...     obs_id="lwp13058"
-   ... )
-   >>> data_products = Observations.get_product_list(single_obs)
-   ...
-   >>> manifest = Observations.download_products(data_products, productType="SCIENCE")
-   Downloading URL https://mast.stsci.edu/api/v0.1/Download/file?uri=http://archive.stsci.edu/pub/iue/data/lwp/13000/lwp13058.mxlo.gz to ./mastDownload/IUE/lwp13058/lwp13058.mxlo.gz ... [Done]
-   Downloading URL https://mast.stsci.edu/api/v0.1/Download/file?uri=http://archive.stsci.edu/pub/vospectra/iue2/lwp13058mxlo_vo.fits to ./mastDownload/IUE/lwp13058/lwp13058mxlo_vo.fits ... [Done]
-   ...
-   >>> print(manifest)
-                      Local Path                     Status  Message URL
-   ------------------------------------------------ -------- ------- ----
-       ./mastDownload/IUE/lwp13058/lwp13058.mxlo.gz COMPLETE    None None
-   ./mastDownload/IUE/lwp13058/lwp13058mxlo_vo.fits COMPLETE    None None
-
-The return value is a `~astropy.table.Table` manifest listing the local file paths, download status,
-and any error messages for each requested product. This manifest can be used to verify successful downloads
-or to programmatically access the downloaded files.
-
-Setting the ``curl_flag`` parameter to **True** generates a shell script containing ``curl`` commands that can be
-executed at a later time to download the files. This is useful for batch downloads, scheduling downloads, or
-archiving download instructions. No files are downloaded when this flag is set; only the script is created.
-
-.. doctest-remote-data::
-
-   >>> manifest = Observations.download_products(data_products,
-   ...                                           productType="SCIENCE",
-   ...                                           curl_flag=True)   # doctest: +IGNORE_OUTPUT
-   Downloading URL https://mast.stsci.edu/portal/Download/stage/anonymous/public/514cfaa9-fdc1-4799-b043-4488b811db4f/mastDownload_20170629162916.sh to ./mastDownload_20170629162916.sh ... [Done]
-
-
-Downloading a Single File
--------------------------
-
-To download an individual data product, use the `~astroquery.mast.ObservationsClass.download_file` method,
-and provide a MAST data URI.
-
-By default, the file is saved to the current working directory. A specific directory or
-filename may be provided using the ``local_path`` argument.
-
-The return value is a tuple containing the download status, an optional error message, and the
-source URL.
-
-.. doctest-remote-data::
-
-   >>> from astroquery.mast import Observations
-   ...
-   >>> single_obs = Observations.query_criteria(
-   ...     obs_collection="IUE",
-   ...     obs_id="lwp13058"
-   ... )
-   >>> data_products = Observations.get_product_list(single_obs)
-   ...
-   >>> product = data_products[0]["dataURI"]
-   >>> print(product)
-   mast:IUE/url/pub/iue/data/lwp/13000/lwp13058.elbll.gz
-   >>> result = Observations.download_file(product)   # doctest: +IGNORE_OUTPUT
-   Downloading URL https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:IUE/url/pub/iue/data/lwp/13000/lwp13058.elbll.gz to ./lwp13058.elbll.gz ... [Done]
-   ...
-   >>> print(result)
-   ('COMPLETE', None, None)
-
-The `~astroquery.mast.ObservationsClass.download_file` and `~astroquery.mast.ObservationsClass.download_products`
-methods serve different purposes and are **not** interchangeable:
-
-- Use `~astroquery.mast.ObservationsClass.download_file` to download a **single file** by providing its MAST data URI.
-- Use `~astroquery.mast.ObservationsClass.download_products` to download **multiple files** by providing a table of
-   data products or a list of observation identifiers.
-
-Using the incorrect method for a given input type will result in an error.
-
 
 Cloud Data Access
 ==================
@@ -658,3 +560,102 @@ workflows that must remain fully cloud-based.
    COMPLETE
    COMPLETE
    COMPLETE
+
+
+Downloading Data
+================
+
+Once you have identified the data products of interest, the `~astroquery.mast.ObservationsClass` interface
+provides methods for downloading those files directly to your local machine. This workflow is suitable for
+offline analysis or when working with small to moderate amounts of data.
+
+Downloading Data Products
+-------------------------
+
+The primary method for downloading multiple files is `~astroquery.mast.ObservationsClass.download_products`.
+This method accepts a table of data products, such as those returned by
+`~astroquery.mast.ObservationsClass.get_product_list` or `~astroquery.mast.ObservationsClass.get_unique_product_list`,
+and downloads the corresponding files.
+
+By default, files are downloaded into a directory called ``mastDownload`` within the current working directory.
+Within this download directory, files are organized by mission and observation ID. The download location can be
+customized using the ``download_dir`` keyword argument.
+
+For convience, `~astroquery.mast.ObservationsClass.download_products` supports the same filtering options as
+`~astroquery.mast.ObservationsClass.filter_products`, which allows users to select only a subset of files to download.
+
+.. doctest-skip::
+
+   >>> from astroquery.mast import Observations
+   ...
+   >>> single_obs = Observations.query_criteria(
+   ...     obs_collection="IUE",
+   ...     obs_id="lwp13058"
+   ... )
+   >>> data_products = Observations.get_product_list(single_obs)
+   ...
+   >>> manifest = Observations.download_products(data_products, productType="SCIENCE")
+   Downloading URL https://mast.stsci.edu/api/v0.1/Download/file?uri=http://archive.stsci.edu/pub/iue/data/lwp/13000/lwp13058.mxlo.gz to ./mastDownload/IUE/lwp13058/lwp13058.mxlo.gz ... [Done]
+   Downloading URL https://mast.stsci.edu/api/v0.1/Download/file?uri=http://archive.stsci.edu/pub/vospectra/iue2/lwp13058mxlo_vo.fits to ./mastDownload/IUE/lwp13058/lwp13058mxlo_vo.fits ... [Done]
+   ...
+   >>> print(manifest)
+                      Local Path                     Status  Message URL
+   ------------------------------------------------ -------- ------- ----
+       ./mastDownload/IUE/lwp13058/lwp13058.mxlo.gz COMPLETE    None None
+   ./mastDownload/IUE/lwp13058/lwp13058mxlo_vo.fits COMPLETE    None None
+
+The return value is a `~astropy.table.Table` manifest listing the local file paths, download status,
+and any error messages for each requested product. This manifest can be used to verify successful downloads
+or to programmatically access the downloaded files.
+
+Setting the ``curl_flag`` parameter to **True** generates a shell script containing ``curl`` commands that can be
+executed at a later time to download the files. This is useful for batch downloads, scheduling downloads, or
+archiving download instructions. No files are downloaded when this flag is set; only the script is created.
+
+.. doctest-remote-data::
+
+   >>> manifest = Observations.download_products(data_products,
+   ...                                           productType="SCIENCE",
+   ...                                           curl_flag=True)   # doctest: +IGNORE_OUTPUT
+   Downloading URL https://mast.stsci.edu/portal/Download/stage/anonymous/public/514cfaa9-fdc1-4799-b043-4488b811db4f/mastDownload_20170629162916.sh to ./mastDownload_20170629162916.sh ... [Done]
+
+
+Downloading a Single File
+-------------------------
+
+To download an individual data product, use the `~astroquery.mast.ObservationsClass.download_file` method,
+and provide a MAST data URI.
+
+By default, the file is saved to the current working directory. A specific directory or
+filename may be provided using the ``local_path`` argument.
+
+The return value is a tuple containing the download status, an optional error message, and the
+source URL.
+
+.. doctest-remote-data::
+
+   >>> from astroquery.mast import Observations
+   ...
+   >>> single_obs = Observations.query_criteria(
+   ...     obs_collection="IUE",
+   ...     obs_id="lwp13058"
+   ... )
+   >>> data_products = Observations.get_product_list(single_obs)
+   ...
+   >>> product = data_products[0]["dataURI"]
+   >>> print(product)
+   mast:IUE/url/pub/iue/data/lwp/13000/lwp13058.elbll.gz
+   >>> result = Observations.download_file(product)   # doctest: +IGNORE_OUTPUT
+   Downloading URL https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:IUE/url/pub/iue/data/lwp/13000/lwp13058.elbll.gz to ./lwp13058.elbll.gz ... [Done]
+   ...
+   >>> print(result)
+   ('COMPLETE', None, None)
+
+The `~astroquery.mast.ObservationsClass.download_file` and `~astroquery.mast.ObservationsClass.download_products`
+methods serve different purposes and are **not** interchangeable:
+
+- Use `~astroquery.mast.ObservationsClass.download_file` to download a **single file** by providing its MAST data URI.
+- Use `~astroquery.mast.ObservationsClass.download_products` to download **multiple files** by providing a table of
+   data products or a list of observation identifiers.
+
+Using the incorrect method for a given input type will result in an error.
