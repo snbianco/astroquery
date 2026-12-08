@@ -25,6 +25,8 @@ from astropy.table import Table
 import pyvo
 
 import numbers
+from requests import HTTPError
+import requests
 
 from astroquery.query import BaseVOQuery, BaseQuery
 
@@ -114,7 +116,7 @@ class ESAAuthSession(pyvo.auth.authsession.AuthSession):
             response = self.post(url=logout_url, headers=header)
             response.raise_for_status()
             log.info('Logout executed successfully.')
-        except Exception as e:
+        except HTTPError as e:
             log.error('Logout error: {}'.format(e))
             raise e
 
@@ -135,7 +137,7 @@ class ESAAuthSession(pyvo.auth.authsession.AuthSession):
         """
 
         # Add the custom query parameter to the URL
-        additional_params = {'TAPCLIENT': 'ASTROQUERY'}
+        additional_params = {'TAPCLIENT': 'ASTROQUERY'} if '/login' not in url else {}
         # Merge the default parameters with the additional request parameters
         additional_params = additional_params | self.request_parameters
         if kwargs is not None and 'params' in kwargs:
@@ -167,6 +169,7 @@ class EsaTap(BaseVOQuery, BaseQuery):
     TIMEOUT = 60
     REQUEST_PARAMETERS = {}  # Additional parameters to be added to all requests
     THRESHOLD = 1e-5
+    UPLOAD_URL = None  # missions override if they support uploads
 
     """
     Class to init ESA TAP Module to communicate with {ESA_ARCHIVE_NAME} Science Archive
@@ -203,7 +206,12 @@ class EsaTap(BaseVOQuery, BaseQuery):
         if auth_session:
             self._auth_session = auth_session
         else:
+            http_session = requests.Session()
             self._auth_session = ESAAuthSession(self.REQUEST_PARAMETERS)
+            self._auth_session.credentials.set(
+                pyvo.auth.securitymethods.COOKIE,
+                http_session,
+            )
 
         # Checks if a different URL need to be defined
         if tap_url:
@@ -392,7 +400,8 @@ class EsaTap(BaseVOQuery, BaseQuery):
         """
         self._auth_session.logout(logout_url=self.LOGOUT_URL)
 
-    def query_tap(self, query, *, async_job=False, output_file=None, output_format='votable', verbose=False):
+    def query_tap(self, query, *, async_job=False, output_file=None, output_format='votable',
+                  verbose=False):
         """
         Launches a synchronous or asynchronous job to query the {ESA_ARCHIVE_NAME} TAP
 
@@ -415,6 +424,7 @@ class EsaTap(BaseVOQuery, BaseQuery):
         -------
         An astropy.table object containing the results
         """
+
         if async_job:
             query_result = self.tap.run_async(query)
             result = query_result.to_table()
@@ -433,7 +443,7 @@ class EsaTap(BaseVOQuery, BaseQuery):
         return f"1=CONTAINS(POINT('ICRS', {ra_column}, {dec_column}),CIRCLE('ICRS', {ra}, {dec}, {radius}))"
 
     def query_table(self, table_name, *, columns=None, custom_filters=None, get_metadata=False, async_job=False,
-                    output_file=None, output_format='votable', **filters):
+                    output_file=None, output_format='votable', verbose=True, **filters):
         """
         Query a set of columns from a specific table in {ESA_ARCHIVE_NAME} TAP, using filters defined by the user
 
@@ -457,16 +467,18 @@ class EsaTap(BaseVOQuery, BaseQuery):
             file name where the results are saved
         output_format : str, optional, default 'votable'
             results format
-        Users can defined more parameters, using the column names. They will be
-        used to generate the SQL filters for the query. Some examples are described below,
-        where the left side is the parameter defined for this method and the right side the
-        SQL filter generated:
-        StarName='star1' -> StarName = 'star1'
-        StarName='star*' -> StarName ILIKE 'star%'
-        StarName='star%' -> StarName ILIKE 'star%'
-        StarName=['star1', 'star2'] -> StarName = 'star1' OR StarName - 'star2'
-        ra=('>', 30) -> ra > 30
-        ra=(20, 30) -> ra >= 20 AND ra <= 30
+            Users can defined more parameters, using the column names. They will be
+            used to generate the SQL filters for the query. Some examples are described below,
+            where the left side is the parameter defined for this method and the right side the
+            SQL filter generated:
+            StarName='star1' -> StarName = 'star1'
+            StarName='star*' -> StarName ILIKE 'star%'
+            StarName='star%' -> StarName ILIKE 'star%'
+            StarName=['star1', 'star2'] -> StarName = 'star1' OR StarName - 'star2'
+            ra=('>', 30) -> ra > 30
+            ra=(20, 30) -> ra >= 20 AND ra <= 30
+        verbose : boolean, optional, default False
+            Write the outputs in console
 
         Returns
         -------
@@ -500,7 +512,7 @@ class EsaTap(BaseVOQuery, BaseQuery):
 
         query = f"SELECT {result_columns} FROM {table_name} {query_filters}{additional_filters}"
         return self.query_tap(query=query, async_job=async_job, output_file=output_file,
-                              output_format=output_format, verbose=True)
+                              output_format=output_format, verbose=verbose)
 
     def __create_adql_criteria(self, filters):
         """
@@ -623,12 +635,14 @@ class EsaTap(BaseVOQuery, BaseQuery):
     def __create_multiple_criteria(self, column, value_list):
         """
         Create the filter for a single value of different types
+
         Parameters
         ----------
         column : str, mandatory
             column where this filter is applied
         value_list : list of objects, mandatory
             values to be used to compare
+
         Returns
         -------
         The SQL filter for the column including all the values
@@ -640,6 +654,79 @@ class EsaTap(BaseVOQuery, BaseQuery):
             min_value_clause = self.__create_number_criteria(column, value_list[0], ">=")
             max_value_clause = self.__create_number_criteria(column, value_list[1], "<=")
             return f"({min_value_clause} AND {max_value_clause})"
+
+    def upload_table(self,
+                     upload_url,
+                     upload_resource,
+                     table_name,
+                     verbose=False):
+        """
+        Table upload for TAPs. Uses the authenticated TAP session.
+
+        Parameters
+        ----------
+        upload_url : str, mandatory
+            URL of the upload service provided by the TAP
+        upload_resource : str, mandatory
+            resource to be uploaded to the TAP
+        table_name : str, mandatory
+            table in the user schema where this information will be stored
+        verbose: boolean, optional, default False
+            Write the outputs in console
+
+        Returns
+        -------
+        The response of the server to the table upload action
+        """
+
+        if self._auth_session is None:
+            raise RuntimeError(
+                "You must login() before calling upload_table()."
+            )
+
+        if upload_resource is None:
+            raise ValueError("upload_resource must be provided")
+        if table_name is None:
+            raise ValueError("table_name must be provided")
+
+        # Prepare payload
+        payload = {"TABLE_NAME": table_name}
+
+        # Prepare FILE
+        if hasattr(upload_resource, "read"):
+            # File-like object
+            content = upload_resource.read()
+            if isinstance(content, str):
+                content = content.encode("utf-8")
+            files = {"FILE": ("upload_file", content)}
+            close_needed = False
+        else:
+            files = {"FILE": open(upload_resource, "rb")}
+            close_needed = True
+
+        response = None
+
+        try:
+            # Use the JWST upload servlet (POST), authenticated TAP session
+            response = execute_servlet_request(
+                upload_url,
+                tap=self.tap,
+                method="POST",
+                data=payload,
+                files=files
+            )
+
+        except HTTPError as e:
+            print("Error when uploading: ", e)
+
+        finally:
+            if close_needed:
+                files["FILE"].close()
+
+        if verbose:
+            print(f"Uploaded table '{table_name}' to {upload_url}")
+
+        return response
 
 
 def get_degree_radius(radius):
@@ -681,7 +768,7 @@ def download_table(astropy_table, output_file=None, output_format=None):
     astropy_table.write(output_file, format=output_format, overwrite=True)
 
 
-def execute_servlet_request(url, tap, *, query_params=None, parser_method=None):
+def execute_servlet_request(url, tap, *, method='GET', query_params=None, data=None, files=None, parser_method=None):
     """
     Method to execute requests to the servlets on a server
 
@@ -691,8 +778,14 @@ def execute_servlet_request(url, tap, *, query_params=None, parser_method=None):
         Url of the servlet
     tap: PyVO TAP, mandatory
         TAP instance from where the session will be extracted
+    method: str, optional, default value GET
+        the method used to execute the request, GET or POST
     query_params: dict, optional
         Parameters to be included in the request
+    data: str, optional
+        The payload to be submitted with the request
+    files: str, optional
+        For POST requests and upload operations, the files to be uploaded
     parser_method: dict, optional
         Method to parse the response
 
@@ -700,15 +793,37 @@ def execute_servlet_request(url, tap, *, query_params=None, parser_method=None):
     -------
     The request with the modified url
     """
+    if query_params is None:
+        query_params = {}
 
-    if 'TAPCLIENT' not in query_params:
+    if 'TAPCLIENT' not in query_params and '/login' not in url:
         query_params['TAPCLIENT'] = 'ASTROQUERY'
 
-    # Use the TAPService session to perform a custom GET request
-    response = tap._session.get(url=url, params=query_params)
+    session = tap._session
+
+    method = method.upper()
+
+    if method == "GET":
+        # Use the TAPService session to perform a custom GET request
+        response = session.get(url=url, params=query_params)
+
+    elif method == "POST":
+        response = session.post(
+            url=url,
+            params=query_params,
+            data=data,
+            files=files
+        )
+
+    else:
+        raise ValueError(f"Unsupported servlet method: {method}")
+
     if response.status_code == 200:
         if parser_method is None:
-            return response.json()
+            try:
+                return response.json()
+            except ValueError:
+                return response.text
         else:
             return parser_method(response)
     else:

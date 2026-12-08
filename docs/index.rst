@@ -40,7 +40,7 @@ already installed, please make sure you use the ``--upgrade`` (or ``-U``) instal
     $ python -m pip install -U --pre astroquery
 
 To install all the mandatory and optional dependencies add the ``[all]``
-identifyer to the pip command above (or use ``[docs]`` or ``[test]`` for the
+identifier to the pip command above (or use ``[docs]`` or ``[test]`` for the
 dependencies required to build the documentation or run the tests):
 
 .. code-block:: bash
@@ -262,6 +262,7 @@ The following modules have been completed using a common API:
   esa/hsa/hsa.rst
   esa/hubble/hubble.rst
   esa/emds/emds.rst
+  esa/emds/cheops/cheops.rst
   esa/emds/einsteinprobe/einsteinprobe.rst
   esa/integral/integral.rst
   esa/iso/iso.rst
@@ -290,6 +291,7 @@ The following modules have been completed using a common API:
   ipac/ned/ned.rst
   nist/nist.rst
   noirlab/noirlab.rst
+  nrao/nrao.rst
   nvas/nvas.rst
   simbad/simbad.rst
   skyview/skyview.rst
@@ -314,7 +316,6 @@ These others are functional, but do not follow a common & consistent API:
   jplsbdb/jplsbdb.rst
   lamda/lamda.rst
   ipac/nexsci/nasa_exoplanet_archive.rst
-  oac/oac.rst
   ogle/ogle.rst
   open_exoplanet_catalogue/open_exoplanet_catalogue.rst
   sdss/sdss.rst
@@ -350,6 +351,7 @@ for each source)
   :maxdepth: 1
 
   alfalfa/alfalfa.rst
+  eso/eso.rst
   exoplanet_orbit_database/exoplanet_orbit_database.rst
   gama/gama.rst
   ipac/irsa/irsa_dust/irsa_dust.rst
@@ -384,6 +386,7 @@ generally return a table listing the available data first.
   esa/hsa/hsa.rst
   esa/hubble/hubble.rst
   esa/emds/emds.rst
+  esa/emds/cheops/cheops.rst
   esa/emds/einsteinprobe/einsteinprobe.rst
   esa/integral/integral.rst
   esa/iso/iso.rst
@@ -399,6 +402,7 @@ generally return a table listing the available data first.
   magpis/magpis.rst
   mast/mast.rst
   ipac/ned/ned.rst
+  nrao/nrao.rst
   nvas/nvas.rst
   sdss/sdss.rst
   skyview/skyview.rst

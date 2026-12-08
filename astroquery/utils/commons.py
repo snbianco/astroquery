@@ -32,12 +32,14 @@ __all__ = ['parse_coordinates',
            'ASTROPY_LT_5_1',
            'ASTROPY_LT_5_3',
            'ASTROPY_LT_6_0',
-           'ASTROPY_LT_7_1_1']
+           'ASTROPY_LT_7_1_1',
+           'ASTROPY_LT_8_1']
 
 ASTROPY_LT_5_1 = not minversion('astropy', '5.1')
 ASTROPY_LT_5_3 = not minversion('astropy', '5.3')
 ASTROPY_LT_6_0 = not minversion('astropy', '6.0')
 ASTROPY_LT_7_1_1 = not minversion('astropy', '7.1.1')
+ASTROPY_LT_8_1 = not minversion('astropy', '8.1dev')
 
 
 def parse_coordinates(coordinates, *, return_frame=None):
@@ -370,3 +372,55 @@ def parse_votable(content):
     """
     tables = votable.parse(BytesIO(content), verify='warn')
     return tables
+
+
+def find_fastest_mirror(servers, *, path="/", timeout=1.0):
+    """
+    Send a short GET request to each mirror and return the fastest responder.
+
+    Only the response headers are read (the body is streamed and discarded).
+    Redirects are followed, and any 4xx or 5xx answer, e.g. a 404 from a
+    mirror that does not currently serve ``path``, disqualifies the mirror.
+
+    Parameters
+    ----------
+    servers : list of str
+        Host names (no scheme) of the mirrors to try.
+    path : str
+        Path appended to ``https://<server>`` for the request.
+    timeout : float
+        Per-mirror timeout in seconds.
+
+    Returns
+    -------
+    server : str
+        The mirror with the lowest response time.
+    timings : dict
+        Response time in seconds for each available mirror.
+
+    Raises
+    ------
+    RuntimeError
+        If no mirror answers successfully within ``timeout``.
+    """
+    import time
+    import requests
+    timings, failures = {}, {}
+    for server in servers:
+        t0 = time.perf_counter()
+        try:
+            # GET rather than HEAD, which naively would have been slightly
+            # lower-overhead and was therefore adopted as a previous solution.
+            with requests.get(f"https://{server}{path}", timeout=timeout,
+                              allow_redirects=True, stream=True) as response:
+                elapsed = time.perf_counter() - t0
+        except requests.RequestException as ex:
+            failures[server] = type(ex).__name__
+            continue
+        if not response.ok:
+            failures[server] = f"HTTP {response.status_code}"
+            continue
+        timings[server] = elapsed
+    if not timings:
+        raise RuntimeError(f"No mirror responded successfully within {timeout}s: {failures}")
+    return min(timings, key=timings.get), timings
