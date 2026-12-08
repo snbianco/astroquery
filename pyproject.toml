@@ -26,6 +26,7 @@ dependencies = [
    "html5lib>=0.999",
    "keyring>=23.0",
    "pyvo>=1.5",
+   "fsspec[http]"
 ]
 
 [project.urls]
@@ -42,7 +43,6 @@ test = [
    # Temp workaround for https://github.com/RKrahl/pytest-dependency/issues/91
    "pytest-dependency; platform_system != 'Windows'",
    "pytest-rerunfailures",
-   "fsspec[http]",
    "moto[s3]",
    "s3fs"
 ]
@@ -52,8 +52,7 @@ docs = [
    "sphinx-automodapi",
    "matplotlib",
    "sphinx-astropy[confv3]>=1.11",
-   "scipy",
-   "fsspec[http]",
+   "scipy"
 ]
 all = [
    "mocpy>=0.12",
@@ -61,10 +60,10 @@ all = [
    "boto3",
    "botocore",
    "regions>=0.5",
-   "fsspec[http]",
    "pandas",
    "pyarrow",
    "Pillow",
+   "asdf"
 ]
 
 [build-system]
