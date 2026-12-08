@@ -47,7 +47,7 @@ differences to note:
   ``Observations`` is limited to the `fields described by the CAOM <https://mast.stsci.edu/api/v0/_c_a_o_mfields.html>`_ and has
   no criteria with mission-specific meaning.
 
-In summary, ``MastMissions`` is well-suited for fast, mission-specific queries that might require a more extensive 
+In summary, ``MastMissions`` is well-suited for fast, mission-specific queries that might require a more extensive
 selection of filter keywords. ``Observations`` is better for more broad, multi-mission searches. You should use the
 class that is best suited to your unique goals.
 
@@ -58,7 +58,7 @@ The `~astroquery.mast.MastMissionsClass` is designed to query a single mission a
 stores a ``mission`` attribute. If no mission is specified in a query, the ``mission`` attribute is used
 as the default. The ``mission`` attribute is a case-insensitive string that corresponds to the mission name.
 The available missions can be retrieved with the `~astroquery.mast.MastMissionsClass.get_available_missions`
-method or the `~astroquery.mast.MastMissionsClass.available_missions` property, which caches the list of 
+method or the `~astroquery.mast.MastMissionsClass.available_missions` property, which caches the list of
 missions after the first retrieval.
 
 .. doctest-remote-data::
@@ -354,7 +354,7 @@ The keyword corresponding to the dataset ID varies between missions and can be r
    >>> products = MastMissions.get_product_list(datasets[:2][dataset_id_kwd])
 
 Some products may be associated with multiple datasets, so this table may contain duplicates.
-To return a `~astropy.table.Table` of products with unique filenames, use the 
+To return a `~astropy.table.Table` of products with unique filenames, use the
 `~astroquery.mast.MastMissionsClass.get_unique_product_list` function.
 
 .. doctest-remote-data::
@@ -416,7 +416,7 @@ FITS files are opened with `~astropy.io.fits.open` and are downloaded and cached
 
 ASDF products from the Roman Space Telescope mission are opened directly with `~fsspec.open` and `~asdf.open`.
 The products are read as `~asdf.AsdfFile` objects from presigned S3 URLs, without being downloaded locally.
-This requires the ``asdf`` and ``fsspec`` packages to be installed. Other optional packages for reading products
+This requires the ``asdf`` and ``fsspec[http]`` packages to be installed. Other optional packages for reading products
 may be required depending on the product type and file format. These packages are ``gwcs``, ``lz4``, and
 ``roman_datamodels``.
 

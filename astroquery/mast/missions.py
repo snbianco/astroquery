@@ -1069,7 +1069,7 @@ class MastMissionsClass(MastQueryWithLogin):
                 return fits.open(download_url, **kwargs)
             elif uri.endswith(".asdf"):
                 if not HAS_FSSPEC:
-                    raise ImportError(msg_tmpl_import_error.format(package="fsspec"))
+                    raise ImportError(msg_tmpl_import_error.format(package="fsspec[http]"))
                 if not HAS_ASDF:
                     raise ImportError(msg_tmpl_import_error.format(package="asdf"))
                 for package in ["gwcs", "lz4", "roman_datamodels"]:
@@ -1084,7 +1084,7 @@ class MastMissionsClass(MastQueryWithLogin):
                 return _open_refreshing_asdf(download_url, headers, **kwargs)
             elif uri.endswith(".parquet"):
                 if not HAS_FSSPEC:
-                    raise ImportError(msg_tmpl_import_error.format(package="fsspec"))
+                    raise ImportError(msg_tmpl_import_error.format(package="fsspec[http]"))
                 if not HAS_PYARROW:
                     raise ImportError(msg_tmpl_import_error.format(package="pyarrow"))
                 if not HAS_PANDAS:

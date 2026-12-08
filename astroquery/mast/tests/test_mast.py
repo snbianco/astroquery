@@ -1434,7 +1434,7 @@ def test_missions_get_product_asdf_partial_packages_missing(mocker, mock_asdf_op
 
 @pytest.mark.parametrize(
     ('dependency', 'message'),
-    [('fsspec', 'The "fsspec" package is required'), ('asdf', 'The "asdf" package is required')],
+    [('fsspec', r'The "fsspec\[http\]" package is required'), ('asdf', 'The "asdf" package is required')],
 )
 def test_missions_get_product_asdf_missing_dependency(mocker, dependency, message):
     if dependency == 'asdf' and missions_module.HAS_FSSPEC is False:
@@ -1480,7 +1480,7 @@ def test_missions_open_refreshing_parquet(mocker):
 
 @pytest.mark.parametrize(
     ('dependency', 'message'),
-    [('fsspec', 'The "fsspec" package is required'),
+    [('fsspec', r'The "fsspec\[http\]" package is required'),
      ('pyarrow', 'The "pyarrow" package is required'),
      ('pandas', 'The "pandas" package is required')],
 )
