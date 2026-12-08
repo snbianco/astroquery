@@ -255,7 +255,7 @@ may be associated with one or more data products, such as images, spectra, time-
 Getting Product Lists
 ---------------------
 
-Given one or more observations (or their corresponding MAST Product Group IDs, ``"obsid"``s), the
+Given one or more observations (or their corresponding MAST Product Group IDs, ``"obsid"`` values), the
 `~astroquery.mast.ObservationsClass.get_product_list` method returns a table of associated data products.
 
 The returned results are in the form of a `~astropy.table.Table`, where each row corresponds to a single data product.
