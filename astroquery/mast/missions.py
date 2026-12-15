@@ -1109,7 +1109,7 @@ class MastMissionsClass(MastQueryWithLogin):
                 return _open_refreshing_parquet(download_url, headers, **kwargs)
             else:
                 raise InvalidQueryError(f"Unsupported file type for reading: {uri}. "
-                                        "Supported types are .fits, .asdf, .ecsv, .parquet.")
+                                        "Supported types are .fits, .asdf, .ecsv, and .parquet.")
         except HTTPError as err:
             if err.response.status_code == 401:
                 self._warn_no_auth(download_url)
