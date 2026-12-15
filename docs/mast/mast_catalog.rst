@@ -228,7 +228,7 @@ The following parameters are shared across all three query methods:
 - ``run_async``: If True, run the query in asynchronous mode. This mode is more robust and preferable
   for long-running queries.
 - ``return_adql``: If True, return the ADQL query string instead of executing the query. This is useful
-  for debugging or for users who want to run the query directly against the TAP service. When False, 
+  for debugging or for users who want to run the query directly against the TAP service. When False,
   the ADQL query string is also returned in the metadata of the result table.
 
 These parameters allow users to control the scope and format of their queries consistently across all three methods.
@@ -423,7 +423,7 @@ They may be specified using:
 - The ``object_name`` and ``radius`` parameters together, where the object name is resolved to coordinates.
 - The ``region`` parameter as:
 
-  - A `~regions.CircleSkyRegion` object from the `~regions` package.
+- A `~regions.CircleSkyRegion` object from the ``regions`` package.
   - A Space-Time Coordinate (STC) string in the format ``CIRCLE [frame] <ra> <dec> <radius>``, where ra,
     dec, and radius are in degrees.
 
@@ -464,7 +464,7 @@ Polygon searches allow for more complex spatial queries by defining a polygonal 
 They may be specified using any of the following as the ``region`` parameter:
 
 - An iterable of (RA, Dec) tuples representing the vertices of the polygon.
-- A `~regions.PolygonSkyRegion` object from the `~regions` package.
+- A `~regions.PolygonSkyRegion` object from the ``regions`` package.
 - A Space-Time Coordinate (STC) string in the format ``POLYGON [frame] <ra_1> <dec_1> <ra_2> <dec_2> ... <ra_n> <dec_n>``, where (ra_i, dec_i)
   are the vertices of the polygon in degrees.
 
