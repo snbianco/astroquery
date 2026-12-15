@@ -377,7 +377,9 @@ fitsfilepath = os.path.join(os.path.dirname(__file__),
 def patch_getreadablefileobj(request):
     # Monkeypatch hack: ALWAYS treat as a URL
     _is_url = aud._is_url
+    is_url = aud.is_url
     aud._is_url = lambda x: True
+    aud.is_url = lambda x: True
 
     _try_url_open = aud._try_url_open
     aud._try_url_open = lambda x, **kwargs: MockRemote(x, **kwargs)
@@ -429,6 +431,7 @@ def patch_getreadablefileobj(request):
 
     def closing():
         aud._is_url = _is_url
+        aud.is_url = is_url
 
         aud._try_url_open = _try_url_open
 
@@ -462,3 +465,105 @@ def test_filecontainer_get(patch_getreadablefileobj):
 def test_is_coordinate(coordinates, expected):
     out = commons._is_coordinate(coordinates)
     assert out == expected
+
+
+# ---------------------
+# find_fastest_mirror
+# ---------------------
+
+class _FakeResponse:
+    def __init__(self, status_code):
+        self.status_code = status_code
+        self.ok = status_code < 400
+        self.closed = False
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.closed = True
+
+
+class _FakeGet:
+    """Replacement for ``requests.get`` with a per-host outcome."""
+
+    def __init__(self, outcomes):
+        self.outcomes = outcomes
+        self.calls = []
+        self.responses = []
+
+    def __call__(self, url, timeout=None, allow_redirects=None, stream=None):
+        host = url.split("//")[1].split("/")[0]
+        self.calls.append((url, timeout, stream))
+        outcome = self.outcomes[host]
+        if isinstance(outcome, Exception):
+            raise outcome
+        response = _FakeResponse(outcome)
+        self.responses.append(response)
+        return response
+
+
+@pytest.fixture
+def fake_get(monkeypatch):
+    import requests
+
+    def _install(outcomes):
+        get = _FakeGet(outcomes)
+        monkeypatch.setattr(requests, "get", get)
+        return get
+
+    return _install
+
+
+def test_find_fastest_mirror_picks_lowest_latency(fake_get, monkeypatch):
+    import time
+    fake_get({"a.org": 200, "b.org": 200, "c.org": 200})
+    # each mirror consumes two perf_counter calls: start and stop
+    ticks = iter([0, 0.5, 1, 1.1, 2, 2.9])
+    monkeypatch.setattr(time, "perf_counter", lambda: next(ticks))
+    best, timings = commons.find_fastest_mirror(["a.org", "b.org", "c.org"])
+    assert best == "b.org"
+    assert timings == pytest.approx({"a.org": 0.5, "b.org": 0.1, "c.org": 0.9})
+
+
+def test_find_fastest_mirror_skips_failures(fake_get):
+    import requests
+    fake_get({"a.org": requests.ConnectTimeout(), "b.org": requests.ConnectionError(), "c.org": 200})
+    best, timings = commons.find_fastest_mirror(["a.org", "b.org", "c.org"])
+    assert best == "c.org"
+    assert list(timings) == ["c.org"]
+
+
+@pytest.mark.parametrize("status", [200, 204])
+def test_find_fastest_mirror_2xx_is_up(fake_get, status):
+    fake_get({"a.org": status})
+    assert commons.find_fastest_mirror(["a.org"])[0] == "a.org"
+
+
+@pytest.mark.parametrize("status", [400, 403, 404, 405, 500, 502, 503])
+def test_find_fastest_mirror_error_status_is_down(fake_get, status):
+    fake_get({"a.org": status, "b.org": 200})
+    best, timings = commons.find_fastest_mirror(["a.org", "b.org"])
+    assert best == "b.org"
+    assert list(timings) == ["b.org"]
+
+
+def test_find_fastest_mirror_404_everywhere(fake_get):
+    fake_get({"a.org": 404, "b.org": 404})
+    with pytest.raises(RuntimeError, match=r"a\.org.*HTTP 404.*b\.org.*HTTP 404"):
+        commons.find_fastest_mirror(["a.org", "b.org"])
+
+
+def test_find_fastest_mirror_none_respond(fake_get):
+    import requests
+    fake_get({"a.org": requests.ConnectTimeout(), "b.org": 502})
+    with pytest.raises(RuntimeError, match=r"a\.org.*ConnectTimeout.*b\.org.*HTTP 502"):
+        commons.find_fastest_mirror(["a.org", "b.org"], timeout=0.5)
+
+
+def test_find_fastest_mirror_url_and_timeout(fake_get):
+    get = fake_get({"a.org": 200})
+    commons.find_fastest_mirror(["a.org"], path="/some/path", timeout=0.25)
+    # streamed so that only the headers are fetched, and the connection is released
+    assert get.calls == [("https://a.org/some/path", 0.25, True)]
+    assert all(response.closed for response in get.responses)

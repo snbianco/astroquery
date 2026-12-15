@@ -6,24 +6,24 @@ MAST Utils
 Miscellaneous functions used throughout the MAST module.
 """
 
+import platform
 import re
 import warnings
 
 import numpy as np
 import requests
-import platform
+from astropy import units as u
 from astropy.coordinates import SkyCoord
 from astropy.table import Table
 from astropy.utils import deprecated
 from astropy.utils.console import ProgressBarOrSpinner
 from astropy.utils.decorators import deprecated_renamed_argument
-from astropy import units as u
 
+from . import conf
 from .. import log
-from ..version import version
-from ..exceptions import InputWarning, NoResultsWarning, ResolverError, InvalidQueryError
+from ..exceptions import (InputWarning, InvalidQueryError, NoResultsWarning, ResolverError)
 from ..utils import commons
-
+from ..version import version
 
 __all__ = []
 
@@ -227,10 +227,9 @@ def resolve_object(object_name, *, resolver=None, resolve_all=False, batch_size=
                     break
 
     # Send request to STScI Archive Name Translation Application (SANTA)
-    params = {'outputFormat': 'json',
-              'resolveAll': resolve_all or is_catalog}  # Always set resolveAll to True for MAST catalogs
+    params = {'outputFormat': 'json', 'resolveAll': resolve_all}  # Always set resolveAll to True for MAST catalogs
     if resolver and not params['resolveAll']:
-        params['resolver'] = resolver
+        params['resolver'] = [resolver, catalog] if is_catalog else [resolver]
 
     # Fetch results (batching if necessary)
     results = _batched_request(
@@ -408,7 +407,7 @@ def get_cloud_paths(mast_uri, *, verbose=True):
 
     cloud_paths = []
     for chunk in uri_list_chunks:
-        response = _simple_request("https://mast.stsci.edu/api/v0.1/path_lookup/",
+        response = _simple_request(f"{conf.server}/api/v0.1/path_lookup/",
                                    {"uri": [mast_uri for mast_uri in chunk], "use_cloud_path": True})
         json_response = response.json()
 
