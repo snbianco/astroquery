@@ -423,7 +423,7 @@ They may be specified using:
 - The ``object_name`` and ``radius`` parameters together, where the object name is resolved to coordinates.
 - The ``region`` parameter as:
 
-- A `~regions.CircleSkyRegion` object from the ``regions`` package.
+  - A `~regions.CircleSkyRegion` object from the ``regions`` package.
   - A Space-Time Coordinate (STC) string in the format ``CIRCLE [frame] <ra> <dec> <radius>``, where ra,
     dec, and radius are in degrees.
 
