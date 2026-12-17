@@ -61,7 +61,6 @@ all = [
    "boto3",
    "botocore",
    "regions>=0.8",
-   "fsspec[http]",
    "pandas",
    "pyarrow",
    "Pillow",

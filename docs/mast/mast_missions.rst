@@ -486,7 +486,7 @@ or `~asdf.AsdfFile` objects, respectively. The function accepts a product URI or
 FITS files are opened with `~astropy.io.fits.open` and are downloaded and cached locally.
 
 ASDF products from the Roman Space Telescope mission are opened directly with `~fsspec.open` and `~asdf.open`. The products are
-read as `~asdf.AsdfFile` objects from presigned S3 URLs, without being downloaded locally. This requires the ``asdf`` and ``fsspec``
+read as `~asdf.AsdfFile` objects from presigned S3 URLs, without being downloaded locally. This requires the ``asdf`` and ``fsspec[http]``
 packages to be installed. Other optional packages for reading products may be required depending on the product type and file format.
 These packages are ``gwcs``, ``lz4``, and ``roman_datamodels``.
 
