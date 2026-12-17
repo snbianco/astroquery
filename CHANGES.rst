@@ -52,6 +52,9 @@ mast
 
 - Improve handling of HTTP error codes coming from MAST service requests. [#3707]
 
+- The ``pass_id`` alias for Roman queries in the ``MastMissions`` class is now accepted in the ``select_cols``
+  and ``sort_by`` arguments. [#3731]
+
 jplhorizons
 ^^^^^^^^^^^
 
